@@ -81,6 +81,53 @@ function paintBody(aircraft) {
   });
 }
 
+function setupLights(aircraft) {
+  const halo = document.createElement('canvas');
+  halo.width = halo.height = 128;
+  const ctx = halo.getContext('2d');
+  const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, '#fff');
+  gradient.addColorStop(0.15, '#ffffffe0');
+  gradient.addColorStop(0.4, '#ffffff55');
+  gradient.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 128, 128);
+  const map = new THREE.CanvasTexture(halo);
+
+  const lights = aircraft.children.filter(mesh => /^Position_(lamp|light)/.test(mesh.name)).map(mesh => {
+    const beacon = mesh.name === 'Position_light';
+    // The original lens materials are also used by cockpit instruments.
+    const lens = mesh.material = mesh.material.clone();
+    const color = lens.name === 'JR Starboard' ? 0x00ff65 : 0xff1608;
+    lens.emissive.setHex(color);
+    lens.color.multiplyScalar(0.25);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map, color, depthWrite: false, toneMapped: false,
+    }));
+    const bounds = new THREE.Box3().setFromObject(mesh);
+    bounds.getCenter(glow.position);
+    if (beacon) glow.position.y = bounds.max.y;
+    else glow.position.z = glow.position.z > 0 ? bounds.max.z : bounds.min.z;
+    glow.scale.setScalar(beacon ? 0.52 : 0.4);
+    aircraft.add(glow);
+    return { lens, glow, beacon };
+  });
+
+  return time => {
+    let changed = false;
+    for (const { lens, glow, beacon } of lights) {
+      const phase = (time + (beacon ? 0 : 0.5)) % 1;
+      const pulse = 1 - THREE.MathUtils.smoothstep(phase, 0.08, 0.26);
+      const intensity = (beacon ? 0 : 0.65) + pulse * 6;
+      if (lens.emissiveIntensity === intensity) continue;
+      lens.emissiveIntensity = intensity;
+      glow.material.opacity = beacon ? pulse : 0.16 + 0.84 * pulse;
+      changed = true;
+    }
+    return changed;
+  };
+}
+
 function rig(model) {
   const aircraft = model.children.find(child => child.name.startsWith('BELL'));
   scene.add(aircraft);
@@ -122,8 +169,9 @@ function rig(model) {
     }
   });
   paintBody(aircraft);
+  const updateLights = setupLights(aircraft);
   for (const group of [aircraft, ...parts.keys()]) batch(group);
-  return aircraft;
+  return { aircraft, updateLights };
 }
 
 function studio(renderer) {
@@ -227,14 +275,15 @@ async function start() {
   full.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 
   const gltf = await new GLTFLoader().loadAsync(modelUrl);
-  picking(rig(gltf.scene));
+  const { aircraft, updateLights } = rig(gltf.scene);
+  picking(aircraft);
   studio(renderer);
   document.querySelector('fieldset').disabled = false;
   status.hidden = true;
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.08);
-    let moving = false;
+    let moving = updateLights(clock.elapsedTime);
     for (const part of parts.values()) {
       if (part.progress === Number(part.on) && !(part.speed && part.on)) continue;
       moving = true;

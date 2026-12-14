@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bell 206B | Interactive Walkaround</title>
+  <script type="module" crossorigin src="./assets/index-3aKAhWBk.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BSwhqFpu.css">
+</head>
+<body>
+  <canvas aria-label="Bell 206B helicopter. Drag to orbit, scroll to zoom, or click a door or rotor."></canvas>
+  <header>
+    <div class="eyebrow"><i></i> Interactive walkaround</div>
+    <h1>Bell 206B</h1>
+    <div class="subtitle">JetRanger III</div>
+  </header>
+  <nav aria-label="View controls">
+    <button id="reset" title="Reset view" aria-label="Reset view">
+      <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10A9 9 0 1 1 5 18"/></svg>
+    </button>
+    <button id="full" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    </button>
+  </nav>
+  <p role="status">Loading helicopter…</p>
+  <footer>
+    <div class="hint">Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Click parts to interact</div>
+    <fieldset disabled aria-label="Aircraft controls">
+      <div class="rotors">
+        <button id="main">
+          <svg viewBox="0 0 32 32"><path d="M2 16h11m6 0h11M16 19v8m-6 0h12M3 16l9-2m17 2-9 2M6 10q10-6 20 0m-4-1 4 1-1-4"/><circle cx="16" cy="16" r="3"/></svg>
+          Main rotor<span></span>
+        </button>
+        <button id="tail">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" stroke-dasharray="11 8"/><circle cx="16" cy="16" r="2"/><path d="m14 15-5-5 2-2 5 6m2 3 5 5-2 2-5-6"/></svg>
+          Tail rotor<span></span>
+        </button>
+      </div>
+      <div class="doors">Flight deck
+        <div><button id="flightL" aria-label="Left flight deck door">L</button><button id="flightR" aria-label="Right flight deck door">R</button></div>
+      </div>
+      <div class="doors">Cabin
+        <div><button id="cabinL" aria-label="Left cabin door">L</button><button id="cabinR" aria-label="Right cabin door">R</button></div>
+      </div>
+    </fieldset>
+  </footer>
+</body>
+</html>

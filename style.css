@@ -1,0 +1,47 @@
+* { box-sizing: border-box }
+body { margin: 0; background: radial-gradient(ellipse at 45% 36%, #fffdf6, transparent 67%), linear-gradient(#ccd3d6, #e4e6e5 55%, #b6bbbe); color: #192024; font-family: Arial, sans-serif; user-select: none }
+canvas { display: block; width: 100%; height: 100dvh; cursor: grab }
+canvas:active { cursor: grabbing }
+header, nav, footer, p { position: absolute }
+header, nav { top: clamp(20px, 5vh, 60px) }
+header { left: 4vw; pointer-events: none }
+.eyebrow { display: flex; align-items: center; gap: 10px; font: bold 11px monospace; text-transform: uppercase; letter-spacing: .14em }
+i { width: 26px; height: 11px; transform: skew(-28deg); background: repeating-linear-gradient(90deg,#ea581f 0 6px,transparent 6px 9px) }
+h1 { font-size: clamp(36px, 5vw, 74px); letter-spacing: -.062em; margin: .19em 0 .05em; line-height: 1.08 }
+.subtitle { color: #50595e; font-size: clamp(16px,1.6vw,22px); letter-spacing: -.025em }
+nav { right: 4vw; display: flex; gap: 8px }
+button { display: flex; align-items: center; justify-content: center; color: inherit; font: inherit; border: none; cursor: pointer; background: transparent; transition: background .2s }
+nav button { width: 44px; height: 44px; border-radius: 50%; background: #ffffff94; border: 1px solid #ffffffad }
+nav button:hover { background: white }
+svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+p { top: 45%; width: 100%; text-align: center }
+footer { bottom: 4vh; left: 50%; transform: translateX(-50%); white-space: nowrap }
+.hint { text-align: center; color: #42484a; font-size: 13px; margin-bottom: 16px }
+b { padding: 0 7px }
+fieldset { display: flex; align-items: center; gap: 22px; padding: 14px 23px 14px 14px; margin: 0; border: none; border-radius: 22px; background: #1c2226; color: #fff; box-shadow: 0 12px 32px #151a202b; font-size: 14px }
+.rotors, .doors div { display: flex; gap: 6px }
+.rotors { border-right: 1px solid #ffffff30; padding-right: 14px }
+.rotors button { flex-direction: column; gap: 5px; width: 100px; padding: 4px; border-radius: 12px }
+.rotors svg { width: 29px; stroke-width: 1.55 }
+span { background: #687177; width: 21px; height: 3px; border-radius: 3px; margin-top: 3px }
+.doors { text-align: center; line-height: 20px }
+.doors div { margin-top: 7px }
+.doors button { background: #363d42; border-radius: 9px; width: 43px; height: 36px; font-weight: bold }
+fieldset button:hover { background: #495157 }
+.doors [aria-pressed=true], [aria-pressed=true] span { background: #ff773e; color: #151b20 }
+[aria-pressed=true] svg { color: #ff773e }
+@media(max-width: 560px) {
+  fieldset { gap: 3vw; font-size: 12px; padding: 10px 3vw 10px 1vw; border-radius: 16px }
+  .rotors { padding-right: 1vw; gap: 0 }
+  .rotors button { width: 19vw }
+  .doors button { width: 9vw }
+  .hint { font-size: 11px }
+  b { padding: 0 2px }
+  nav button { width: 36px; height: 36px }
+  .eyebrow { font-size: 9px }
+}
+@media(max-height: 540px) {
+  .hint,.subtitle { display: none }
+  h1 { font-size: 30px }
+  footer { transform: translateX(-50%) scale(.8); transform-origin: bottom }
+}

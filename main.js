@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import modelUrl from './models/Bell206B.glb?url';
+const modelUrl = new URL('./models/Bell206B.glb', import.meta.url).href;
 
 const canvas = document.querySelector('canvas');
 const status = document.querySelector('p');

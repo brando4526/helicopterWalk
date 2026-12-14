@@ -4,7 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bell 206B | Interactive Walkaround</title>
-  <script type="module" crossorigin src="./assets/index-3aKAhWBk.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" crossorigin src="./assets/index-DGFZilKx.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BSwhqFpu.css">
 </head>
 <body>
@@ -43,6 +51,7 @@
         <div><button id="cabinL" aria-label="Left cabin door">L</button><button id="cabinR" aria-label="Right cabin door">R</button></div>
       </div>
     </fieldset>
-  </footer>
+  </footer>
+
 </body>
 </html>

@@ -30,7 +30,7 @@ function batch(group) {
     if (!mesh.isMesh || mesh.material.transparent) continue;
     mesh.updateMatrix();
     const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrix);
-    geometry.deleteAttribute('uv'); // The supplied model has no texture maps.
+    if (!mesh.material.map) geometry.deleteAttribute('uv');
     if (!batches.has(mesh.material)) batches.set(mesh.material, []);
     batches.get(mesh.material).push(geometry);
   }
@@ -42,6 +42,43 @@ function batch(group) {
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
   }
+}
+
+// The GLB names the Regatta paint but exports neither its color nor a map.
+function paintBody(aircraft) {
+  const panel = document.createElement('canvas');
+  panel.width = 4096;
+  panel.height = 1024;
+  const ctx = panel.getContext('2d');
+  ctx.setTransform(panel.width / 9, 0, 0, -panel.height / 2, 0, panel.height);
+  ctx.fillStyle = '#f6f4ea';
+  ctx.fillRect(0, 0, 9, 2);
+  for (const [offset, color] of [[0.12, '#0a3151'], [0.10, '#f6f4ea'], [0.08, '#fc501f'], [0.02, '#f6f4ea'], [0, '#0a3151']]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 0.66 + offset);
+    ctx.bezierCurveTo(3.6, 0.64 + offset, 3.5, 0.80 + offset, 5.25, 1.51 + offset);
+    ctx.lineTo(9, 1.65 + offset);
+    ctx.lineTo(9, 0);
+    ctx.lineTo(0, 0);
+    ctx.fill();
+  }
+  const paint = new THREE.CanvasTexture(panel);
+  paint.colorSpace = THREE.SRGBColorSpace;
+  aircraft.updateMatrixWorld(true);
+  const point = new THREE.Vector3();
+  aircraft.traverse(mesh => {
+    if (mesh.material?.name !== 'JR Regatta | swept stripes' || mesh.material.map && mesh.material.map !== paint) return;
+    mesh.material.map = paint;
+    // Project in the closed position so the paint moves with each door.
+    const positions = mesh.geometry.attributes.position;
+    const uv = new THREE.BufferAttribute(new Float32Array(positions.count * 2), 2);
+    for (let i = 0; i < positions.count; i++) {
+      point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
+      uv.setXY(i, point.x / 9, point.y / 2);
+    }
+    mesh.geometry.setAttribute('uv', uv);
+  });
 }
 
 function rig(model) {
@@ -84,6 +121,7 @@ function rig(model) {
       mesh.castShadow = false;
     }
   });
+  paintBody(aircraft);
   for (const group of [aircraft, ...parts.keys()]) batch(group);
   return aircraft;
 }

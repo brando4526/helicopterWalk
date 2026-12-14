@@ -48,7 +48,13 @@ function rig(model) {
   const aircraft = model.children.find(child => child.name.startsWith('BELL'));
   scene.add(aircraft);
   const main = aircraft.children.find(child => child.name.startsWith('Main_rotor'));
-  main.rotation.y = 0.28;
+  // Only the mast meshes have the shaft's five-degree tilt baked into the GLB.
+  const tilt = Math.atan2(2.90128 - 2.86570, 2.69158 - 2.28422);
+  for (const child of [...main.children]) {
+    if (child.name.startsWith('Mast_&_swashplate')) aircraft.attach(child);
+  }
+  main.rotateZ(tilt);
+  main.rotateY(0.28);
   bind('main', main, 9);
 
   // The tail assembly is exported in airframe coordinates without a pivot.
